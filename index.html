@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
+  <meta name="theme-color" content="#0B3D2E">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Gully Cricket">
+  <meta name="description" content="Offline street cricket scorer, slow-motion umpire review, and bowling speed meter.">
+  <title>Gully Cricket</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <!-- Splash Screen: ball rolls in, hits stumps, bails fly -->
+  <div id="splash" role="button" tabindex="0" aria-label="Skip splash screen">
+    <div id="splash-art"></div>
+    <h1 class="splash-title">Gully Cricket</h1>
+    <p class="splash-sub">Score &bull; Review &bull; Speed</p>
+    <span class="splash-skip">Tap to start</span>
+  </div>
+
+  <div id="app">
+    <!-- 1. HOME SCREEN -->
+    <main id="view-home" class="view active" aria-label="Home screen">
+      <div class="home-hero">
+        <div class="home-logo" data-icon="logo"></div>
+        <div style="flex:1;min-width:0;">
+          <h1 class="home-title">Gully Cricket</h1>
+          <p class="home-tagline">Offline Street Umpire &amp; Scorer</p>
+        </div>
+        <div id="offline-pill" class="topbar-badge">Offline</div>
+      </div>
+
+      <div id="home-resume" class="resume-banner hidden">
+        <div style="min-width:0;">
+          <strong id="resume-teams">Team A vs Team B</strong>
+          <span id="resume-score" class="muted tabular">0/0 (0.0 ov)</span>
+        </div>
+        <button class="btn btn-yellow btn-sm" id="btn-resume-match" type="button">
+          <span data-icon="play"></span>
+          Resume
+        </button>
+      </div>
+
+      <div class="home-grid" aria-label="Main menu">
+        <button class="btn btn-yellow home-tile wide" data-nav="setup" type="button">
+          <span data-icon="bat"></span>
+          <span>New Match</span>
+        </button>
+
+        <button class="btn btn-blue home-tile" data-nav="review" type="button">
+          <span data-icon="camera"></span>
+          <span>Umpire Review</span>
+        </button>
+
+        <button class="btn btn-orange home-tile" data-nav="speed" type="button">
+          <span data-icon="speedMeter"></span>
+          <span>Speed Meter</span>
+        </button>
+
+        <button class="btn btn-green home-tile" data-nav="history" type="button">
+          <span data-icon="history"></span>
+          <span>History</span>
+        </button>
+
+        <button class="btn btn-red home-tile" data-nav="settings" type="button">
+          <span data-icon="settings"></span>
+          <span>Settings</span>
+        </button>
+      </div>
+
+      <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <span style="width:32px;height:32px;color:#FFC928;flex-shrink:0;" data-icon="stumps"></span>
+          <div style="min-width:0;">
+            <div style="font-weight:900;font-size:0.98rem;">Pitch Lines</div>
+            <div class="muted" style="font-size:0.82rem;">Set crease &amp; wide lines once</div>
+          </div>
+        </div>
+        <button class="btn btn-dark btn-sm" data-nav="calibrate" type="button">
+          <span data-icon="lines"></span>
+          Calibrate
+        </button>
+      </div>
+
+      <div style="display:flex;justify-content:center;gap:18px;padding-top:4px;opacity:0.9;">
+        <span style="width:24px;height:24px;color:#FFC928;" data-icon="ball"></span>
+        <span style="width:24px;height:24px;color:#2ECC71;" data-icon="umpireHand"></span>
+        <span style="width:24px;height:24px;color:#2D9CFF;" data-icon="replay"></span>
+        <span style="width:24px;height:24px;color:#FF8A34;" data-icon="trophy"></span>
+      </div>
+    </main>
+
+    <!-- 2A. NEW MATCH SETUP -->
+    <section id="view-setup" class="view" aria-label="New Match Setup"></section>
+
+    <!-- 2B. LIVE SCORER -->
+    <section id="view-scorer" class="view" aria-label="Live Match Scorer"></section>
+
+    <!-- 3. CALIBRATE -->
+    <section id="view-calibrate" class="view prefer-landscape" aria-label="Calibrate Pitch Lines"></section>
+
+    <!-- 4. UMPIRE REVIEW -->
+    <section id="view-review" class="view prefer-landscape" aria-label="Umpire Review"></section>
+
+    <!-- 5. SPEED METER -->
+    <section id="view-speed" class="view prefer-landscape" aria-label="Bowling Speed Meter"></section>
+
+    <!-- 6. HISTORY -->
+    <section id="view-history" class="view" aria-label="History and Leaderboard"></section>
+
+    <!-- 7. SETTINGS -->
+    <section id="view-settings" class="view" aria-label="Settings"></section>
+  </div>
+
+  <!-- Full-screen Animated Decision Card -->
+  <div id="decision-overlay" class="hidden" role="dialog" aria-modal="true" aria-label="Umpire Decision"></div>
+
+  <!-- Custom Modal Container -->
+  <div id="modal-root" class="modal-backdrop hidden" role="dialog" aria-modal="true"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Core Scripts (Plain JS, Relative Paths, Zero External Dependencies) -->
+  <script src="./js/storage.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/icons.js"></script>
+  <script src="./js/app.js"></script>
+  <script src="./js/scorer.js"></script>
+  <script src="./js/review.js"></script>
+  <script src="./js/speed.js"></script>
+  <script src="./js/history.js"></script>
+
+  <!-- Register Service Worker (relative path works at /gully-cricket/ on GitHub Pages) -->
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        if (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1") {
+          navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
+        }
+      });
+    }
+  </script>
+</body>
+</html>
